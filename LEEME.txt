@@ -1,0 +1,14 @@
+LG Bluetooth Remote - paquete unico
+
+Este zip tiene un solo archivo importante: index.html (incluye el workflow dentro).
+GitHub NO descomprime zips: extrae primero (Files de Google > tocar el zip > Extraer).
+
+1. Abre index.html en el navegador del celular y despliega "Para armar el repositorio".
+2. Toca "Copiar workflow".
+3. En github.com crea un repositorio PUBLICO: lg-bluetooth-remote.
+4. Add file > Create new file. Nombre exacto: .github/workflows/build.yml  -> pega -> Commit.
+5. Sube index.html al repositorio (Add file > Upload files).
+6. Settings > Pages > Deploy from a branch > main > / (root) > Save.
+7. Actions: espera el check verde y abre usuario.github.io/lg-bluetooth-remote
+
+LIMITE: la app controla volumen y reproduccion; NO puede apagar el parlante.

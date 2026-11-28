@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LG Bluetooth Remote - Descargar</title>
+<style>
+:root{--bg:#0b0d12;--card:#161a22;--text:#eceff4;--muted:#8a93a6;--accent:#c8174e}
+@media (prefers-color-scheme: light){:root{--bg:#f4f5f8;--card:#fff;--text:#14171d;--muted:#5b6475}}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;line-height:1.5}
+main{max-width:480px;margin:0 auto}
+.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:16px}
+h1{font-size:24px;margin:0 0 4px}
+p,li{font-size:15px}
+.muted{color:var(--muted);font-size:13px}
+.btn{display:block;text-align:center;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:16px;border-radius:16px;font-size:17px}
+ol{padding-left:20px;margin:8px 0 0}
+
+details{margin-bottom:16px}
+summary{cursor:pointer;font-weight:700;padding:14px 18px;background:var(--card);border-radius:20px}
+details[open] summary{border-radius:20px 20px 0 0}
+.inner{background:var(--card);padding:0 18px 18px;border-radius:0 0 20px 20px}
+textarea{width:100%;height:180px;font-family:monospace;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--muted);border-radius:12px;padding:8px}
+.copy{display:block;width:100%;margin:10px 0;border:0;cursor:pointer;font:inherit;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1>LG Bluetooth Remote</h1>
+    <p class="muted">Volumen y control de reproducción para tu parlante Bluetooth LG (Android).</p>
+    <a id="dl" class="btn" href="#">Descargar APK</a>
+    <p id="note" class="muted"></p>
+  </div>
+  <div class="card">
+    <strong>Cómo instalar</strong>
+    <ol>
+      <li>Toca «Descargar APK» y abre el archivo descargado.</li>
+      <li>Si Android lo pide, permite «Instalar apps desconocidas» para tu navegador.</li>
+      <li>Abre la app y concede el permiso «Dispositivos cercanos».</li>
+    </ol>
+  </div>
+  <div class="card">
+    <strong>Qué no hace</strong>
+    <p class="muted">No puede apagar el parlante: Android no permite enviar esa orden a un parlante de audio. Controla el volumen del teléfono y los botones multimedia.</p>
+  </div>
+
+  <details>
+    <summary>Para armar el repositorio (todo en este archivo)</summary>
+    <div class="inner">
+      <ol>
+        <li>En github.com crea un repositorio <b>público</b> llamado lg-bluetooth-remote.</li>
+        <li>Add file &gt; Create new file. Nombre exacto: <b>.github/workflows/build.yml</b></li>
+        <li>Toca «Copiar workflow», pégalo en GitHub y haz Commit.</li>
+        <li>Sube también este mismo archivo como <b>index.html</b>.</li>
+        <li>Settings &gt; Pages &gt; Deploy from a branch &gt; main &gt; / (root) &gt; Save.</li>
+        <li>Espera el check verde en Actions y abre usuario.github.io/lg-bluetooth-remote</li>
+      </ol>
+      <button class="btn copy" id="cp" type="button">Copiar workflow</button>
+      <p id="cpmsg" class="muted"></p>
+      <textarea id="yml" readonly>name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Generar proyecto Android
+        run: |
+          mkdir -p "LGBluetoothRemote/"
+          cat &gt; "LGBluetoothRemote/README.md" &lt;&lt;'EOF_0'
+          # LG Bluetooth Remote
+
+          App Android (Kotlin + Jetpack Compose) para controlar el volumen multimedia y la reproducción hacia un parlante Bluetooth LG propio.
+
+          ## Qué hace (y qué no) con las API públicas
+          | Función | Cómo se logra | Límite real |
+          |---|---|---|
+          | Volumen | `AudioManager.setStreamVolume(STREAM_MUSIC)` | Cambia el volumen del TELÉFONO. Llega al parlante solo si ambos soportan Volumen Absoluto (AVRCP 1.4+). Si no, es atenuación local. |
+          | Mute / restaurar | Volumen a 0 y vuelta al valor previo | Igual que arriba. |
+          | Play/Pausa/Sig./Ant./Stop | `AudioManager.dispatchMediaKeyEvent` | Actúan sobre el reproductor activo del teléfono. Android no expone enviar AVRCP al parlante. |
+          | Dispositivos y estado | `BluetoothAdapter.bondedDevices`, perfil A2DP, receptor de conexión/desconexión | Requiere BLUETOOTH_CONNECT (Android 12+). |
+          | Diagnóstico | UUID SDP del parlante (A2DP, AVRCP, HFP, propietarios) + prueba empírica de volumen absoluto | No existe API pública para consultar el volumen absoluto: se prueba con los botones físicos del parlante. |
+          | Volumen interno del parlante / ecualizador | No disponible | Usan protocolos propietarios (app oficial de LG). |
+
+          ## Compilar
+          Requisitos: Android Studio Koala (2024.1.1) o posterior, JDK 17 (incluido), conexión a internet la primera vez.
+          1. File &gt; Open &gt; carpeta `LGBluetoothRemote`. Esperar a que termine Gradle Sync.
+          2. Build &gt; Build Bundle(s) / APK(s) &gt; Build APK(s).
+          3. APK: `app/build/outputs/apk/debug/app-debug.apk`.
+          Por consola (si ya existe el wrapper): `./gradlew assembleDebug`. Si falta `gradlew`, ejecute `gradle wrapper --gradle-version 8.7` o deje que Android Studio lo genere.
+          Pruebas unitarias: `./gradlew test`.
+
+          ## Instalar en el teléfono
+          - Con cable: active Opciones de desarrollador &gt; Depuración USB; Run en Android Studio, o `adb install -r app-debug.apk`.
+          - Sin cable: copie el APK al teléfono, ábralo y permita "Instalar apps desconocidas" para el explorador de archivos.
+
+          ## Pruebas en teléfono real (checklist)
+          1. Empareje el parlante en Ajustes Bluetooth y conéctelo. Abra la app, conceda el permiso "Dispositivos cercanos".
+             Esperado: estado Conectado y nombre del parlante.
+          2. Reproduzca música en cualquier app. Esperado: "El audio del teléfono sale por este parlante".
+          3. Pulse + y -, y mueva el control deslizante. Esperado: el volumen cambia en el parlante.
+             Si no cambia el volumen del parlante pero sí disminuye el sonido, no hay volumen absoluto: es la limitación esperada.
+          4. MUTE y RESTAURAR SONIDO. Esperado: silencio y regreso al nivel previo.
+          5. Prueba de volumen absoluto (Diagnóstico): pulse el botón y use los botones físicos del parlante. Si el deslizante se mueve: soportado.
+          6. Reproducción: Play, Pausa, Siguiente, Anterior, Detener con un reproductor de música abierto.
+          7. Desconexión: apague el parlante o aléjese. Esperado: "Desconectado o fuera de alcance" en unos segundos. Reconecte: vuelve a "Conectado" sin reiniciar la app.
+          8. Permisos: deniegue BLUETOOTH_CONNECT. Esperado: "Permiso requerido" y botón para concederlo.
+          9. Diagnóstico: escriba el modelo exacto y use "Compartir informe" para enviar el informe y ajustar funciones.
+
+          Nota: Android &gt; Opciones de desarrollador &gt; "Desactivar volumen absoluto" debe estar apagado para la prueba 3 y 5.
+          EOF_0
+          mkdir -p "LGBluetoothRemote/app"
+          cat &gt; "LGBluetoothRemote/app/build.gradle.kts" &lt;&lt;'EOF_1'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+
+          android {
+              namespace = "com.example.lgbluetoothremote"
+              compileSdk = 34
+
+              defaultConfig {
+                  applicationId = "com.example.lgbluetoothremote"
+                  minSdk = 26
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+              buildTypes { release { isMinifyEnabled = false } }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions { jvmTarget = "17" }
+              buildFeatures { compose = true }
+              composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
+              lint { abortOnError = false; checkReleaseBuilds = false }
+              packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
+          }
+
+          dependencies {
+              implementation(platform("androidx.compose:compose-bom:2024.06.00"))
+              implementation("androidx.core:core-ktx:1.13.1")
+              implementation("androidx.activity:activity-compose:1.9.0")
+              implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.3")
+              implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.3")
+              implementation("androidx.compose.ui:ui")
+              implementation("androidx.compose.material3:material3")
+              implementation("androidx.compose.material:material-icons-extended")
+              testImplementation("junit:junit:4.13.2")
+          }
+          EOF_1
+          mkdir -p "LGBluetoothRemote/app/src/main"
+          cat &gt; "LGBluetoothRemote/app/src/main/AndroidManifest.xml" &lt;&lt;'EOF_2'
+          &lt;?xml version="1.0" encoding="utf-8"?&gt;
+          &lt;manifest xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+
+              &lt;uses-feature android:name="android.hardware.bluetooth" android:required="true" /&gt;
+
+              &lt;!-- Android 11 y anteriores: permisos normales (se conceden al instalar) --&gt;
+              &lt;uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" /&gt;
+              &lt;uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" /&gt;
+              &lt;!-- Android 12+ (API 31+): permiso en tiempo de ejecución. No se pide ubicación ni escaneo. --&gt;
+              &lt;uses-permission android:name="android.permission.BLUETOOTH_CONNECT" /&gt;
+              &lt;uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /&gt;
+
+              &lt;application
+                  android:allowBackup="true"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher_round"
+                  android:label="@string/app_name"
+                  android:supportsRtl="true"
+                  android:theme="@style/Theme.LGRemote"&gt;
+                  &lt;activity
+                      android:name=".MainActivity"
+                      android:exported="true"&gt;
+                      &lt;intent-filter&gt;
+                          &lt;action android:name="android.intent.action.MAIN" /&gt;
+                          &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+                      &lt;/intent-filter&gt;
+                  &lt;/activity&gt;
+              &lt;/application&gt;
+          &lt;/manifest&gt;
+          EOF_2
+          mkdir -p "LGBluetoothRemote/app/src/main/java/com/example/lgbluetoothremote"
+          cat &gt; "LGBluetoothRemote/app/src/main/java/com/example/lgbluetoothremote/BluetoothController.kt" &lt;&lt;'EOF_3'
+          package com.example.lgbluetoothremote
+
+          import android.Manifest
+          import android.annotation.SuppressLint
+          import android.bluetooth.BluetoothA2dp
+          import android.bluetooth.BluetoothAdapter
+          import android.bluetooth.BluetoothDevice
+          import android.bluetooth.BluetoothManager
+          import android.bluetooth.BluetoothProfile
+          import android.content.BroadcastReceiver
+          import android.content.Context
+          import android.content.Intent
+          import android.content.IntentFilter
+          import android.content.pm.PackageManager
+          import android.os.Build
+          import androidx.core.content.ContextCompat
+
+          data class DeviceItem(val name: String, val address: String, val isLg: Boolean, val connected: Boolean)
+
+          data class Diagnostics(
+              val name: String,
+              val bonded: Boolean,
+              val a2dpConnected: Boolean,
+              val profiles: List&lt;String&gt;,
+              val vendorUuids: List&lt;String&gt;,
+              val conclusions: List&lt;String&gt;
+          )
+
+          @SuppressLint("MissingPermission") // todas las llamadas están protegidas por hasPermission()
+          class BluetoothController(private val ctx: Context) {
+              private val adapter: BluetoothAdapter? =
+                  (ctx.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
+              private var a2dp: BluetoothA2dp? = null
+              private var proxyRequested = false
+              private var registered = false
+              var onChanged: (() -&gt; Unit)? = null
+
+              val isSupported: Boolean get() = adapter != null
+              val isEnabled: Boolean get() = adapter?.isEnabled == true
+
+              fun hasPermission(): Boolean =
+                  Build.VERSION.SDK_INT &lt; Build.VERSION_CODES.S ||
+                      ctx.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+
+              private val receiver = object : BroadcastReceiver() {
+                  override fun onReceive(c: Context?, i: Intent?) { onChanged?.invoke() }
+              }
+
+              private val listener = object : BluetoothProfile.ServiceListener {
+                  override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
+                      if (profile == BluetoothProfile.A2DP) { a2dp = proxy as BluetoothA2dp; onChanged?.invoke() }
+                  }
+                  override fun onServiceDisconnected(profile: Int) {
+                      if (profile == BluetoothProfile.A2DP) { a2dp = null; proxyRequested = false; onChanged?.invoke() }
+                  }
+              }
+
+              fun start() {
+                  if (registered) return
+                  val f = IntentFilter().apply {
+                      addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
+                      addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
+                      addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
+                      addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED)
+                      addAction(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED)
+                  }
+                  ContextCompat.registerReceiver(ctx, receiver, f, ContextCompat.RECEIVER_EXPORTED)
+                  registered = true
+                  ensureProxy()
+              }
+
+              fun stop() {
+                  if (registered) { ctx.unregisterReceiver(receiver); registered = false }
+                  a2dp?.let { adapter?.closeProfileProxy(BluetoothProfile.A2DP, it) }
+                  a2dp = null
+                  proxyRequested = false
+              }
+
+              fun ensureProxy() {
+                  if (a2dp == null &amp;&amp; !proxyRequested &amp;&amp; adapter != null &amp;&amp; hasPermission()) {
+                      proxyRequested = true
+                      adapter.getProfileProxy(ctx, listener, BluetoothProfile.A2DP)
+                  }
+              }
+
+              private fun connectedAddresses(): Set&lt;String&gt; =
+                  a2dp?.connectedDevices?.map { it.address }?.toSet() ?: emptySet()
+
+              fun pairedDevices(): List&lt;DeviceItem&gt; {
+                  if (!hasPermission() || !isEnabled) return emptyList()
+                  val connected = connectedAddresses()
+                  return adapter?.bondedDevices.orEmpty()
+                      .map { DeviceItem(it.name ?: it.address, it.address, isLikelyLg(it.name), it.address in connected) }
+                      .sortedWith(compareByDescending&lt;DeviceItem&gt; { it.isLg }.thenByDescending { it.connected }.thenBy { it.name })
+              }
+
+              fun diagnose(address: String): Diagnostics? {
+                  if (!hasPermission()) return null
+                  val d = try { adapter?.getRemoteDevice(address) } catch (_: IllegalArgumentException) { null } ?: return null
+                  d.fetchUuidsWithSdp() // refresca los UUID; el resultado puede tardar unos segundos
+                  val base = "-0000-1000-8000-00805f9b34fb"
+                  val known = mutableListOf&lt;String&gt;()
+                  val vendor = mutableListOf&lt;String&gt;()
+                  val shorts = mutableSetOf&lt;String&gt;()
+                  d.uuids.orEmpty().forEach {
+                      val u = it.uuid.toString().lowercase()
+                      if (u.endsWith(base)) {
+                          val s = u.substring(0, 8); shorts += s
+                          known += KNOWN[s] ?: "Servicio estándar 0x${s.takeLast(4).uppercase()}"
+                      } else vendor += u
+                  }
+                  val sink = "0000110b" in shorts
+                  val avrcp = "0000110e" in shorts || "0000110f" in shorts
+                  val connected = address in connectedAddresses()
+                  val c = mutableListOf&lt;String&gt;()
+                  if (!sink) c += "No anuncia A2DP Sink: puede que sea necesario reconectar o que no sea un parlante de audio estándar."
+                  else c += "Recibe audio por A2DP: el volumen multimedia del teléfono funcionará al menos como atenuación local."
+                  if (avrcp) c += "Anuncia AVRCP: es requisito del Volumen Absoluto. Confírmelo con la prueba de volumen absoluto."
+                  else c += "No anuncia AVRCP: el volumen del parlante no se sincronizará; la app solo atenuará el audio en el teléfono."
+                  c += "Ninguna API pública permite enviar comandos AVRCP al parlante; los botones multimedia controlan el reproductor del teléfono."
+                  if (vendor.isNotEmpty()) c += "Tiene servicios propietarios (${vendor.size}); probablemente los usa la app oficial de LG y su protocolo no es público."
+                  return Diagnostics(d.name ?: address, d.bondState == BluetoothDevice.BOND_BONDED, connected, known.distinct(), vendor, c)
+              }
+
+              companion object {
+                  private val LG = Regex("(^|[^A-Za-z])LG", RegexOption.IGNORE_CASE)
+                  fun isLikelyLg(name: String?): Boolean =
+                      name != null &amp;&amp; (LG.containsMatchIn(name) || name.contains("xboom", true) || name.contains("music flow", true))
+
+                  private val KNOWN = mapOf(
+                      "0000110a" to "A2DP Source",
+                      "0000110b" to "A2DP Sink (recibe audio)",
+                      "0000110c" to "AVRCP Target",
+                      "0000110d" to "Advanced Audio Distribution",
+                      "0000110e" to "AVRCP (control remoto)",
+                      "0000110f" to "AVRCP Controller",
+                      "00001101" to "SPP (puerto serie)",
+                      "00001108" to "HSP (auricular)",
+                      "0000111e" to "HFP (manos libres)",
+                      "0000111f" to "HFP Audio Gateway",
+                      "00001200" to "PnP Information"
+                  )
+              }
+          }
+          EOF_3
+          mkdir -p "LGBluetoothRemote/app/src/main/java/com/example/lgbluetoothremote"
+          cat &gt; "LGBluetoothRemote/app/src/main/java/com/example/lgbluetoothremote/MainActivity.kt" &lt;&lt;'EOF_4'
+          package com.example.lgbluetoothremote
+
+          import android.Manifest
+          import android.content.Intent
+          import android.content.pm.PackageManager
+          import android.os.Build
+          import android.os.Bundle
+          import android.provider.Settings
+          import androidx.activity.ComponentActivity
+          import androidx.activity.compose.setContent
+          import androidx.activity.result.contract.ActivityResultContracts
+          import androidx.activity.viewModels
+          import com.example.lgbluetoothremote.ui.LgRemoteTheme
+          import com.example.lgbluetoothremote.ui.RemoteScreen
+
+          class MainActivity : ComponentActivity() {
+              private val vm: MainViewModel by viewModels()
+
+              private val permLauncher =
+                  registerForActivityResult(ActivityResultContracts.RequestPermission()) { vm.refreshBluetooth() }
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  setContent {
+                      LgRemoteTheme {
+                          RemoteScreen(
+                              vm = vm,
+                              onRequestPermission = { requestBt() },
+                              onOpenBtSettings = { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) },
+                              onShare = { text -&gt;
+                                  val i = Intent(Intent.ACTION_SEND).apply {
+                                      type = "text/plain"
+                                      putExtra(Intent.EXTRA_TEXT, text)
+                                  }
+                                  startActivity(Intent.createChooser(i, "Compartir informe"))
+                              }
+                          )
+                      }
+                  }
+                  if (savedInstanceState == null) requestBt()
+              }
+
+              override fun onStart() { super.onStart(); vm.start() }
+              override fun onStop() { vm.stop(); super.onStop() }
+
+              private fun requestBt() {
+                  if (Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.S &amp;&amp;
+                      checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+                  ) permLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
+              }
+          }
+          EOF_4
+          mkdir -p "LGBluetoothRemote/app/src/main/java/com/example/lgbluetoothremote"
+          cat &gt; "LGBluetoothRemote/app/src/main/java/com/example/lgbluetoothremote/MainViewModel.kt" &lt;&lt;'EOF_5'
+          package com.example.lgbluetoothremote
+
+          import android.app.Application
+          import android.content.Context
+          import android.os.Build
+          import android.os.SystemClock
+          import androidx.lifecycle.AndroidViewModel
+          import androidx.lifecycle.viewModelScope
+          import kotlinx.coroutines.Job
+          import kotlinx.coroutines.delay
+          import kotlinx.coroutines.flow.MutableStateFlow
+          import kotlinx.coroutines.flow.StateFlow
+          import kotlinx.coroutines.flow.asStateFlow
+          import kotlinx.coroutines.flow.update
+          import kotlinx.coroutines.launch
+
+          enum class AbsTest { IDLE, RUNNING, DETECTED, NOT_DETECTED }
+
+          data class UiState(
+              val supported: Boolean = true,
+              val hasPermission: Boolean = false,
+              val bluetoothOn: Boolean = false,
+              val paired: List&lt;DeviceItem&gt; = emptyList(),
+              val selected: DeviceItem? = null,
+              val volumePercent: Int = 0,
+              val muted: Boolean = false,
+              val routedToBt: Boolean = false,
+              val message: String? = null,
+              val diagnostics: Diagnostics? = null,
+              val model: String = "",
+              val absTest: AbsTest = AbsTest.IDLE
+          )
+
+          class MainViewModel(app: Application) : AndroidViewModel(app) {
+              private val bt = BluetoothController(app)
+              private val vol = VolumeController(app)
+              private val prefs = app.getSharedPreferences("lgremote", Context.MODE_PRIVATE)
+              private val _ui = MutableStateFlow(UiState(model = prefs.getString("model", "") ?: ""))
+              val ui: StateFlow&lt;UiState&gt; = _ui.asStateFlow()
+
+              private var previousIndex = -1
+              private var lastOwnChange = 0L
+              private var testBaseline = 0
+              private var absJob: Job? = null
+              private var refreshJob: Job? = null
+
+              init {
+                  bt.onChanged = {
+                      refreshJob?.cancel()
+                      refreshJob = viewModelScope.launch { delay(300); refreshBluetooth() }
+                  }
+                  vol.onVolumeChanged = { onVolumeObserved() }
+              }
+
+              fun start() { bt.start(); vol.start(); refreshBluetooth() }
+              fun stop() { vol.stop(); bt.stop() }
+
+              fun refreshBluetooth() {
+                  bt.ensureProxy()
+                  val paired = bt.pairedDevices()
+                  val addr = _ui.value.selected?.address ?: prefs.getString("addr", null)
+                  val sel = paired.firstOrNull { it.address == addr }
+                      ?: paired.firstOrNull { it.isLg &amp;&amp; it.connected }
+                      ?: paired.firstOrNull { it.isLg }
+                  _ui.update {
+                      it.copy(supported = bt.isSupported, hasPermission = bt.hasPermission(), bluetoothOn = bt.isEnabled,
+                          paired = paired, selected = sel)
+                  }
+                  refreshVolume()
+              }
+
+              fun selectDevice(d: DeviceItem) {
+                  prefs.edit().putString("addr", d.address).apply()
+                  _ui.update { it.copy(selected = d, diagnostics = null, absTest = AbsTest.IDLE) }
+              }
+
+              private fun refreshVolume() {
+                  val i = vol.index; val m = vol.max
+                  _ui.update { it.copy(volumePercent = VolumeMath.toPercent(i, m), muted = i == 0, routedToBt = vol.isRoutedToA2dp()) }
+              }
+
+              private fun setIndex(i: Int) {
+                  lastOwnChange = SystemClock.elapsedRealtime()
+                  vol.setIndex(i)
+                  refreshVolume()
+              }
+
+              fun setPercent(p: Int) = setIndex(VolumeMath.toIndex(p, vol.max))
+              fun step(delta: Int) = setIndex(VolumeMath.step(vol.index, vol.max, delta))
+
+              fun toggleMute() {
+                  if (vol.index &gt; 0) { previousIndex = vol.index; setIndex(0) }
+                  else setIndex(if (previousIndex &gt; 0) previousIndex else (vol.max / 2).coerceAtLeast(1))
+              }
+
+              fun media(keyCode: Int) = vol.sendKey(keyCode)
+              fun dismissMessage() = _ui.update { it.copy(message = null) }
+
+              fun setModel(m: String) { prefs.edit().putString("model", m).apply(); _ui.update { it.copy(model = m) } }
+
+              fun runDiagnostics() {
+                  val sel = _ui.value.selected ?: return
+                  _ui.update { it.copy(diagnostics = bt.diagnose(sel.address)) }
+              }
+
+              fun startAbsoluteTest() {
+                  testBaseline = vol.index
+                  _ui.update { it.copy(absTest = AbsTest.RUNNING) }
+                  absJob?.cancel()
+                  absJob = viewModelScope.launch {
+                      val end = SystemClock.elapsedRealtime() + 20_000
+                      while (SystemClock.elapsedRealtime() &lt; end &amp;&amp; _ui.value.absTest == AbsTest.RUNNING) {
+                          delay(250)
+                          onVolumeObserved() // sondeo: no depende de que llegue el aviso del sistema
+                      }
+                      if (_ui.value.absTest == AbsTest.RUNNING) _ui.update { it.copy(absTest = AbsTest.NOT_DETECTED) }
+                  }
+              }
+
+              /** Cambios de volumen que NO provienen de esta app (p. ej. botones físicos del parlante). */
+              private fun onVolumeObserved() {
+                  val external = SystemClock.elapsedRealtime() - lastOwnChange &gt; 800
+                  if (external &amp;&amp; _ui.value.absTest == AbsTest.RUNNING &amp;&amp; vol.index != testBaseline) {
+                      absJob?.cancel()
+                      _ui.update { it.copy(absTest = AbsTest.DETECTED) }
+                  }
+                  refreshVolume()
+              }
+
+              override fun onCleared() { stop() }
+          }
+
+          fun buildReport(s: UiState): String {
+              val d = s.diagnostics
+              val sb = StringBuilder()
+              sb.appendLine("LG Bluetooth Remote - informe de diagnóstico")
+              sb.appendLine("Teléfono: ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE}, API ${Build.VERSION.SDK_INT})")
+              sb.appendLine("Modelo indicado: ${s.model.ifBlank { "(sin indicar)" }}")
+              if (d == null) {
+                  sb.appendLine("Parlante: ${s.selected?.name ?: "(ninguno seleccionado)"}")
+                  sb.appendLine("Sin datos: seleccione un parlante y pulse Actualizar.")
+                  return sb.toString()
+              }
+              sb.appendLine("Parlante: ${d.name}")
+              sb.appendLine("Emparejado: ${if (d.bonded) "sí" else "no"} | A2DP conectado: ${if (d.a2dpConnected) "sí" else "no"}")
+              sb.appendLine("Perfiles detectados:")
+              if (d.profiles.isEmpty()) sb.appendLine(" - (ninguno; conecte el parlante y actualice)")
+              d.profiles.forEach { sb.appendLine(" - $it") }
+              sb.appendLine("Servicios propietarios: ${d.vendorUuids.size}")
+              sb.appendLine("Conclusiones:")
+              d.conclusions.forEach { sb.appendLine(" - $it") }
+              sb.append("Prueba de volumen absoluto: ")
+              sb.append(when (s.absTest) {
+                  AbsTest.IDLE -&gt; "no realizada"
+                  AbsTest.RUNNING -&gt; "en curso"
+                  AbsTest.DETECTED -&gt; "DETECTADO (el parlante sincroniza su volumen con el teléfono)"
+                  AbsTest.NOT_DETECTED -&gt; "no detectado (el volumen del parlante es independiente)"
+              })
+              return sb.toString()
+          }
+          EOF_5
+          mkdir -p "LGBluetoothRemote/app/src/main/java/com/example/lgbluetoothremote"
+          cat &gt; "LGBluetoothRemote/app/src/main/java/com/example/lgbluetoothremote/VolumeController.kt" &lt;&lt;'EOF_6'
+          package com.example.lgbluetoothremote
+
+          import android.content.BroadcastReceiver
+          import android.content.Context
+          import android.content.Intent
+          import android.content.IntentFilter
+          import android.database.ContentObserver
+          import android.media.AudioDeviceInfo
+          import android.media.AudioManager
+          import android.os.Handler
+          import android.os.Looper
+          import android.provider.Settings
+          import android.view.KeyEvent
+          import androidx.core.content.ContextCompat
+
+          /**
+           * Volumen MULTIMEDIA del teléfono (STREAM_MUSIC). Si el parlante soporta Volumen Absoluto
+           * (AVRCP 1.4+), Android reenvía este valor al parlante; si no, solo atenúa el audio en el teléfono.
+           * Los eventos multimedia se envían a la sesión de medios activa DEL TELÉFONO.
+           */
+          class VolumeController(private val ctx: Context) {
+              private val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+              private val stream = AudioManager.STREAM_MUSIC
+              private var started = false
+              var onVolumeChanged: (() -&gt; Unit)? = null
+
+              private val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+                  override fun onChange(selfChange: Boolean) { onVolumeChanged?.invoke() }
+              }
+
+              // Broadcast no documentado pero estable desde hace años: avisa de cambios de volumen por stream.
+              private val volumeReceiver = object : BroadcastReceiver() {
+                  override fun onReceive(c: Context?, i: Intent?) {
+                      if (i?.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1) == stream) onVolumeChanged?.invoke()
+                  }
+              }
+
+              fun start() {
+                  if (started) return
+                  ctx.contentResolver.registerContentObserver(Settings.System.CONTENT_URI, true, observer)
+                  ContextCompat.registerReceiver(
+                      ctx, volumeReceiver, IntentFilter("android.media.VOLUME_CHANGED_ACTION"), ContextCompat.RECEIVER_EXPORTED
+                  )
+                  started = true
+              }
+
+              fun stop() {
+                  if (!started) return
+                  ctx.contentResolver.unregisterContentObserver(observer)
+                  try { ctx.unregisterReceiver(volumeReceiver) } catch (_: IllegalArgumentException) { }
+                  started = false
+              }
+
+              val max: Int get() = am.getStreamMaxVolume(stream)
+              val index: Int get() = am.getStreamVolume(stream)
+
+              fun setIndex(i: Int) {
+                  try { am.setStreamVolume(stream, i.coerceIn(0, max), 0) } catch (_: SecurityException) { }
+              }
+
+              fun sendKey(code: Int) {
+                  am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
+                  am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+              }
+
+              /** true si el audio del teléfono está enrutado actualmente a una salida A2DP. */
+              fun isRoutedToA2dp(): Boolean =
+                  am.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
+          }
+          EOF_6
+          mkdir -p "LGBluetoothRemote/app/src/main/java/com/example/lgbluetoothremote"
+          cat &gt; "LGBluetoothRemote/app/src/main/java/com/example/lgbluetoothremote/VolumeMath.kt" &lt;&lt;'EOF_7'
+          package com.example.lgbluetoothremote
+
+          import kotlin.math.roundToInt
+
+          /** Conversión pura entre índice de volumen de Android (0..max) y porcentaje (0..100). */
+          object VolumeMath {
+              fun toPercent(index: Int, max: Int): Int =
+                  if (max &lt;= 0) 0 else (index * 100f / max).roundToInt().coerceIn(0, 100)
+
+              fun toIndex(percent: Int, max: Int): Int =
+                  (percent.coerceIn(0, 100) * max / 100f).roundToInt().coerceIn(0, max)
+
+              fun step(index: Int, max: Int, delta: Int): Int = (index + delta).coerceIn(0, max)
+          }
+          EOF_7
+          mkdir -p "LGBluetoothRemote/app/src/main/java/com/example/lgbluetoothremote/ui"
+          cat &gt; "LGBluetoothRemote/app/src/main/java/com/example/lgbluetoothremote/ui/RemoteScreen.kt" &lt;&lt;'EOF_8'
+          package com.example.lgbluetoothremote.ui
+
+          import android.view.KeyEvent
+          import androidx.compose.foundation.background
+          import androidx.compose.foundation.clickable
+          import androidx.compose.foundation.layout.*
+          import androidx.compose.foundation.rememberScrollState
+          import androidx.compose.foundation.shape.CircleShape
+          import androidx.compose.foundation.shape.RoundedCornerShape
+          import androidx.compose.foundation.verticalScroll
+          import androidx.compose.material.icons.Icons
+          import androidx.compose.material.icons.filled.*
+          import androidx.compose.material3.*
+          import androidx.compose.runtime.*
+          import androidx.compose.ui.Alignment
+          import androidx.compose.ui.Modifier
+          import androidx.compose.ui.draw.clip
+          import androidx.compose.ui.graphics.Color
+          import androidx.compose.ui.graphics.vector.ImageVector
+          import androidx.compose.ui.text.font.FontFamily
+          import androidx.compose.ui.text.font.FontWeight
+          import androidx.compose.ui.unit.dp
+          import androidx.compose.ui.unit.sp
+          import androidx.lifecycle.compose.collectAsStateWithLifecycle
+          import com.example.lgbluetoothremote.AbsTest
+          import com.example.lgbluetoothremote.MainViewModel
+          import com.example.lgbluetoothremote.buildReport
+          import kotlin.math.roundToInt
+
+          @Composable
+          fun RemoteScreen(
+              vm: MainViewModel,
+              onRequestPermission: () -&gt; Unit,
+              onOpenBtSettings: () -&gt; Unit,
+              onShare: (String) -&gt; Unit
+          ) {
+              val s by vm.ui.collectAsStateWithLifecycle()
+              var showPicker by remember { mutableStateOf(false) }
+              var showDiag by remember { mutableStateOf(false) }
+              val sel = s.selected
+              val connected = s.hasPermission &amp;&amp; s.bluetoothOn &amp;&amp; sel?.connected == true
+
+              val (label, color) = when {
+                  !s.supported -&gt; "Sin Bluetooth" to Bad
+                  !s.hasPermission -&gt; "Permiso requerido" to Warn
+                  !s.bluetoothOn -&gt; "Bluetooth apagado" to Warn
+                  sel == null -&gt; "Sin parlante seleccionado" to Muted
+                  sel.connected -&gt; "Conectado" to Ok
+                  else -&gt; "Desconectado o fuera de alcance" to Bad
+              }
+
+              Column(
+                  Modifier.fillMaxSize().background(Bg).verticalScroll(rememberScrollState()).padding(20.dp),
+                  horizontalAlignment = Alignment.CenterHorizontally,
+                  verticalArrangement = Arrangement.spacedBy(16.dp)
+              ) {
+                  Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                      Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(Accent), contentAlignment = Alignment.Center) {
+                          Icon(Icons.Filled.Speaker, null, tint = Color.White, modifier = Modifier.size(30.dp))
+                      }
+                      Column {
+                          Text("LG Bluetooth Remote", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                          Text("Volumen y multimedia", color = Muted, fontSize = 13.sp)
+                      }
+                  }
+
+                  // Estado de conexión
+                  Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Surface1), shape = RoundedCornerShape(20.dp)) {
+                      Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                              Box(Modifier.size(10.dp).clip(CircleShape).background(color))
+                              Text(label, color = color, fontWeight = FontWeight.SemiBold)
+                          }
+                          Text(sel?.name ?: "—", fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                          if (connected) {
+                              Text(
+                                  if (s.routedToBt) "El audio del teléfono sale por este parlante."
+                                  else "Conectado, pero el audio no se envía al parlante: elíjalo como salida de audio.",
+                                  color = Muted, fontSize = 12.sp
+                              )
+                          } else if (s.hasPermission &amp;&amp; s.bluetoothOn &amp;&amp; sel != null) {
+                              Text("Acerque el teléfono, encienda el parlante y conéctelo desde los ajustes Bluetooth.", color = Muted, fontSize = 12.sp)
+                          }
+                          Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                              if (!s.hasPermission) Button(onClick = onRequestPermission) { Text("Conceder permiso") }
+                              else {
+                                  Button(onClick = { vm.refreshBluetooth(); showPicker = true }) {
+                                      Icon(Icons.Filled.Search, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Buscar dispositivos")
+                                  }
+                                  if (!s.bluetoothOn || !connected) OutlinedButton(onClick = onOpenBtSettings) { Text("Ajustes BT") }
+                              }
+                          }
+                      }
+                  }
+
+                  // Volumen
+                  Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Surface1), shape = RoundedCornerShape(20.dp)) {
+                      Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                          Text("${s.volumePercent} %", fontSize = 48.sp, fontWeight = FontWeight.Bold, color = if (s.muted) Muted else Color.White)
+                          Text(if (s.muted) "Silenciado" else "Volumen multimedia", color = Muted, fontSize = 12.sp)
+                          Slider(
+                              value = s.volumePercent.toFloat(),
+                              onValueChange = { vm.setPercent(it.roundToInt()) },
+                              valueRange = 0f..100f,
+                              colors = SliderDefaults.colors(thumbColor = Accent, activeTrackColor = Accent, inactiveTrackColor = Surface2)
+                          )
+                          Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                              BigButton(Icons.Filled.Remove, "Bajar volumen", Modifier.weight(1f)) { vm.step(-1) }
+                              BigButton(Icons.Filled.Add, "Subir volumen", Modifier.weight(1f)) { vm.step(+1) }
+                          }
+                          Spacer(Modifier.height(12.dp))
+                          OutlinedButton(onClick = vm::toggleMute, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(16.dp)) {
+                              Icon(if (s.muted) Icons.Filled.VolumeUp else Icons.Filled.VolumeOff, null)
+                              Spacer(Modifier.width(8.dp))
+                              Text(if (s.muted) "RESTAURAR SONIDO" else "MUTE")
+                          }
+                          Text(
+                              "Ajusta el volumen multimedia del teléfono. Solo llega al parlante si este soporta Volumen Absoluto (compruébelo en Diagnóstico).",
+                              color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 10.dp)
+                          )
+                      }
+                  }
+
+                  // Multimedia
+                  Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Surface1), shape = RoundedCornerShape(20.dp)) {
+                      Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                          Text("Reproducción", fontWeight = FontWeight.SemiBold)
+                          Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                              MediaKey(Icons.Filled.SkipPrevious, "Anterior", Modifier.weight(1f)) { vm.media(KeyEvent.KEYCODE_MEDIA_PREVIOUS) }
+                              MediaKey(Icons.Filled.PlayArrow, "Reproducir", Modifier.weight(1f)) { vm.media(KeyEvent.KEYCODE_MEDIA_PLAY) }
+                              MediaKey(Icons.Filled.Pause, "Pausar", Modifier.weight(1f)) { vm.media(KeyEvent.KEYCODE_MEDIA_PAUSE) }
+                              MediaKey(Icons.Filled.Stop, "Detener", Modifier.weight(1f)) { vm.media(KeyEvent.KEYCODE_MEDIA_STOP) }
+                              MediaKey(Icons.Filled.SkipNext, "Siguiente", Modifier.weight(1f)) { vm.media(KeyEvent.KEYCODE_MEDIA_NEXT) }
+                          }
+                          Text("Controla el reproductor activo del teléfono que transmite al parlante (Android no permite enviar AVRCP al parlante).", color = Muted, fontSize = 11.sp)
+                      }
+                  }
+
+                  OutlinedButton(onClick = { showDiag = true; vm.runDiagnostics() }, modifier = Modifier.fillMaxWidth()) {
+                      Icon(Icons.Filled.Info, null); Spacer(Modifier.width(8.dp))
+                      Text(if (s.model.isBlank()) "Diagnóstico — indique el modelo de su parlante" else "Diagnóstico de compatibilidad")
+                  }
+                  Spacer(Modifier.height(8.dp))
+              }
+
+              s.message?.let {
+                  AlertDialog(onDismissRequest = vm::dismissMessage, containerColor = Surface1,
+                      confirmButton = { TextButton(onClick = vm::dismissMessage) { Text("OK") } }, text = { Text(it) })
+              }
+
+              if (showPicker) AlertDialog(
+                  onDismissRequest = { showPicker = false }, containerColor = Surface1,
+                  title = { Text("Dispositivos emparejados") },
+                  text = {
+                      Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                          if (s.paired.isEmpty()) Text("No hay dispositivos emparejados (o Bluetooth está apagado). Empareje el parlante desde Ajustes Bluetooth.", color = Muted)
+                          s.paired.forEach { d -&gt;
+                              Row(
+                                  Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { vm.selectDevice(d); showPicker = false }.padding(vertical = 10.dp, horizontal = 6.dp),
+                                  verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
+                              ) {
+                                  Icon(Icons.Filled.Bluetooth, null, tint = if (d.connected) Ok else Muted)
+                                  Column(Modifier.weight(1f)) {
+                                      Text(d.name)
+                                      Text(if (d.connected) "Conectado" else "No conectado", color = Muted, fontSize = 11.sp)
+                                  }
+                                  if (d.isLg) Text("LG", color = Accent, fontWeight = FontWeight.Bold)
+                                  if (d.address == sel?.address) Icon(Icons.Filled.Check, null, tint = Accent)
+                              }
+                          }
+                          TextButton(onClick = onOpenBtSettings) { Text("Emparejar un dispositivo nuevo (Ajustes)") }
+                      }
+                  },
+                  confirmButton = { TextButton(onClick = vm::refreshBluetooth) { Text("Actualizar") } },
+                  dismissButton = { TextButton(onClick = { showPicker = false }) { Text("Cerrar") } }
+              )
+
+              if (showDiag) {
+                  AlertDialog(
+                      onDismissRequest = { showDiag = false }, containerColor = Surface1,
+                      title = { Text("Diagnóstico") },
+                      text = {
+                          Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                              OutlinedTextField(
+                                  value = s.model, onValueChange = vm::setModel, singleLine = true,
+                                  label = { Text("Modelo exacto del parlante (etiqueta trasera)") }
+                              )
+                              Text(buildReport(s), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                              Button(onClick = vm::startAbsoluteTest, enabled = connected &amp;&amp; s.absTest != AbsTest.RUNNING) { Text("Probar volumen absoluto") }
+                              Text(
+                                  when (s.absTest) {
+                                      AbsTest.IDLE -&gt; "Pulse el botón y, durante 20 s, cambie el volumen con los botones FÍSICOS DEL PARLANTE (no toque los del teléfono). Si el control deslizante se mueve, hay volumen absoluto."
+                                      AbsTest.RUNNING -&gt; "Esperando un cambio de volumen desde el parlante…"
+                                      AbsTest.DETECTED -&gt; "Volumen absoluto detectado: el volumen del teléfono se sincroniza con el del parlante."
+                                      AbsTest.NOT_DETECTED -&gt; "No se detectó. El volumen del parlante es independiente: use sus botones o la app oficial de LG para ese control."
+                                  }, color = Muted, fontSize = 12.sp
+                              )
+                              TextButton(onClick = vm::runDiagnostics) { Text("Actualizar diagnóstico") }
+                          }
+                      },
+                      confirmButton = { TextButton(onClick = { onShare(buildReport(s)) }) { Text("Compartir informe") } },
+                      dismissButton = { TextButton(onClick = { showDiag = false }) { Text("Cerrar") } }
+                  )
+              }
+          }
+
+          @Composable
+          private fun BigButton(icon: ImageVector, desc: String, modifier: Modifier, onClick: () -&gt; Unit) {
+              Button(onClick = onClick, modifier = modifier.height(96.dp), shape = RoundedCornerShape(24.dp)) {
+                  Icon(icon, desc, modifier = Modifier.size(44.dp))
+              }
+          }
+
+          @Composable
+          private fun MediaKey(icon: ImageVector, desc: String, modifier: Modifier, onClick: () -&gt; Unit) {
+              FilledTonalIconButton(onClick = onClick, modifier = modifier.height(56.dp)) { Icon(icon, desc) }
+          }
+          EOF_8
+          mkdir -p "LGBluetoothRemote/app/src/main/java/com/example/lgbluetoothremote/ui"
+          cat &gt; "LGBluetoothRemote/app/src/main/java/com/example/lgbluetoothremote/ui/Theme.kt" &lt;&lt;'EOF_9'
+          package com.example.lgbluetoothremote.ui
+
+          import androidx.compose.material3.MaterialTheme
+          import androidx.compose.material3.darkColorScheme
+          import androidx.compose.runtime.Composable
+          import androidx.compose.ui.graphics.Color
+
+          val Bg = Color(0xFF0B0D12)
+          val Surface1 = Color(0xFF161A22)
+          val Surface2 = Color(0xFF222733)
+          val Accent = Color(0xFFC8174E)
+          val Muted = Color(0xFF8A93A6)
+          val Ok = Color(0xFF3DDC84)
+          val Warn = Color(0xFFFFB020)
+          val Bad = Color(0xFFFF5C5C)
+
+          @Composable
+          fun LgRemoteTheme(content: @Composable () -&gt; Unit) {
+              MaterialTheme(
+                  colorScheme = darkColorScheme(
+                      primary = Accent, onPrimary = Color.White,
+                      background = Bg, onBackground = Color(0xFFECEFF4),
+                      surface = Surface1, onSurface = Color(0xFFECEFF4),
+                      surfaceVariant = Surface2, secondaryContainer = Surface2, onSecondaryContainer = Color.White
+                  ),
+                  content = content
+              )
+          }
+          EOF_9
+          mkdir -p "LGBluetoothRemote/app/src/main/res/drawable"
+          cat &gt; "LGBluetoothRemote/app/src/main/res/drawable/ic_launcher_foreground.xml" &lt;&lt;'EOF_10'
+          &lt;vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="108" android:viewportHeight="108"&gt;
+              &lt;path android:fillColor="#FFFFFF"
+                  android:pathData="M42,32 h24 a4,4 0 0 1 4,4 v36 a4,4 0 0 1 -4,4 h-24 a4,4 0 0 1 -4,-4 v-36 a4,4 0 0 1 4,-4 z" /&gt;
+              &lt;path android:fillColor="#A50034"
+                  android:pathData="M54,62 m-8,0 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0" /&gt;
+              &lt;path android:fillColor="#A50034"
+                  android:pathData="M54,42 m-3.5,0 a3.5,3.5 0 1 0 7,0 a3.5,3.5 0 1 0 -7,0" /&gt;
+          &lt;/vector&gt;
+          EOF_10
+          mkdir -p "LGBluetoothRemote/app/src/main/res/mipmap-anydpi-v26"
+          cat &gt; "LGBluetoothRemote/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" &lt;&lt;'EOF_11'
+          &lt;?xml version="1.0" encoding="utf-8"?&gt;
+          &lt;adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+              &lt;background android:drawable="@color/ic_launcher_background" /&gt;
+              &lt;foreground android:drawable="@drawable/ic_launcher_foreground" /&gt;
+          &lt;/adaptive-icon&gt;
+          EOF_11
+          mkdir -p "LGBluetoothRemote/app/src/main/res/mipmap-anydpi-v26"
+          cat &gt; "LGBluetoothRemote/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml" &lt;&lt;'EOF_12'
+          &lt;?xml version="1.0" encoding="utf-8"?&gt;
+          &lt;adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+              &lt;background android:drawable="@color/ic_launcher_background" /&gt;
+              &lt;foreground android:drawable="@drawable/ic_launcher_foreground" /&gt;
+          &lt;/adaptive-icon&gt;
+          EOF_12
+          mkdir -p "LGBluetoothRemote/app/src/main/res/values"
+          cat &gt; "LGBluetoothRemote/app/src/main/res/values/ic_launcher_background.xml" &lt;&lt;'EOF_13'
+          &lt;resources&gt;
+              &lt;color name="ic_launcher_background"&gt;#A50034&lt;/color&gt;
+          &lt;/resources&gt;
+          EOF_13
+          mkdir -p "LGBluetoothRemote/app/src/main/res/values"
+          cat &gt; "LGBluetoothRemote/app/src/main/res/values/strings.xml" &lt;&lt;'EOF_14'
+          &lt;resources&gt;
+              &lt;string name="app_name"&gt;LG Bluetooth Remote&lt;/string&gt;
+          &lt;/resources&gt;
+          EOF_14
+          mkdir -p "LGBluetoothRemote/app/src/main/res/values"
+          cat &gt; "LGBluetoothRemote/app/src/main/res/values/themes.xml" &lt;&lt;'EOF_15'
+          &lt;resources&gt;
+              &lt;style name="Theme.LGRemote" parent="android:Theme.Material.NoActionBar"&gt;
+                  &lt;item name="android:windowBackground"&gt;#0B0D12&lt;/item&gt;
+                  &lt;item name="android:statusBarColor"&gt;#0B0D12&lt;/item&gt;
+                  &lt;item name="android:navigationBarColor"&gt;#0B0D12&lt;/item&gt;
+              &lt;/style&gt;
+          &lt;/resources&gt;
+          EOF_15
+          mkdir -p "LGBluetoothRemote/app/src/test/java/com/example/lgbluetoothremote"
+          cat &gt; "LGBluetoothRemote/app/src/test/java/com/example/lgbluetoothremote/VolumeMathTest.kt" &lt;&lt;'EOF_16'
+          package com.example.lgbluetoothremote
+
+          import org.junit.Assert.assertEquals
+          import org.junit.Assert.assertFalse
+          import org.junit.Assert.assertTrue
+          import org.junit.Test
+
+          class VolumeMathTest {
+              @Test fun percentLimits() {
+                  assertEquals(0, VolumeMath.toPercent(0, 15))
+                  assertEquals(100, VolumeMath.toPercent(15, 15))
+                  assertEquals(0, VolumeMath.toPercent(5, 0))
+              }
+              @Test fun indexLimits() {
+                  assertEquals(0, VolumeMath.toIndex(0, 15))
+                  assertEquals(15, VolumeMath.toIndex(100, 15))
+                  assertEquals(15, VolumeMath.toIndex(250, 15))
+                  assertEquals(0, VolumeMath.toIndex(-10, 15))
+              }
+              @Test fun stepClamps() {
+                  assertEquals(15, VolumeMath.step(15, 15, +1))
+                  assertEquals(0, VolumeMath.step(0, 15, -1))
+                  assertEquals(8, VolumeMath.step(7, 15, +1))
+              }
+              @Test fun lgNameDetection() {
+                  assertTrue(BluetoothController.isLikelyLg("LG-SK5Y(12:34)"))
+                  assertTrue(BluetoothController.isLikelyLg("XBOOM Go PL7"))
+                  assertFalse(BluetoothController.isLikelyLg("Algo Speaker"))
+                  assertFalse(BluetoothController.isLikelyLg(null))
+              }
+          }
+          EOF_16
+          mkdir -p "LGBluetoothRemote/"
+          cat &gt; "LGBluetoothRemote/build.gradle.kts" &lt;&lt;'EOF_17'
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          EOF_17
+          mkdir -p "LGBluetoothRemote/"
+          cat &gt; "LGBluetoothRemote/gradle.properties" &lt;&lt;'EOF_18'
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          kotlin.code.style=official
+          android.nonTransitiveRClass=true
+          EOF_18
+          mkdir -p "LGBluetoothRemote/"
+          cat &gt; "LGBluetoothRemote/settings.gradle.kts" &lt;&lt;'EOF_19'
+          pluginManagement {
+              repositories { google(); mavenCentral(); gradlePluginPortal() }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "LGBluetoothRemote"
+          include(":app")
+          EOF_19
+
+      - name: Compilar APK
+        working-directory: LGBluetoothRemote
+        run: gradle assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LGBluetoothRemote-apk
+          path: LGBluetoothRemote/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Publicar APK en Releases
+        if: github.ref_name == github.event.repository.default_branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp LGBluetoothRemote/app/build/outputs/apk/debug/app-debug.apk lg-bluetooth-remote.apk
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest lg-bluetooth-remote.apk --title "Última versión" --notes "APK de depuración compilado automáticamente." --target "$GITHUB_SHA"
+</textarea>
+    </div>
+  </details>
+</main>
+<script>
+(function () {
+  var a = document.getElementById('dl'), n = document.getElementById('note');
+  var host = location.hostname, parts = location.pathname.split('/').filter(Boolean);
+  if (/\.github\.io$/.test(host) && parts.length > 0) {
+    var user = host.split('.')[0], repo = parts[0];
+    a.href = 'https://github.com/' + user + '/' + repo + '/releases/latest/download/lg-bluetooth-remote.apk';
+    n.textContent = 'Se actualiza solo cada vez que GitHub compila una versión nueva.';
+  } else {
+    a.removeAttribute('href');
+    a.style.opacity = '.5';
+    n.textContent = 'Abre esta página desde tu dirección de GitHub Pages (usuario.github.io/repositorio) para que el botón funcione.';
+  }
+})();
+
+document.getElementById('cp').addEventListener('click', function () {
+  var t = document.getElementById('yml'), m = document.getElementById('cpmsg');
+  function ok() { m.textContent = 'Copiado. Pégalo en GitHub.'; }
+  function fallback() {
+    t.focus(); t.select(); t.setSelectionRange(0, t.value.length);
+    try { document.execCommand('copy') ? ok() : (m.textContent = 'Mantén pulsado el cuadro > Seleccionar todo > Copiar.'); }
+    catch (e) { m.textContent = 'Mantén pulsado el cuadro > Seleccionar todo > Copiar.'; }
+  }
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t.value).then(ok, fallback);
+  else fallback();
+});
+</script>
+</body>
+</html>
