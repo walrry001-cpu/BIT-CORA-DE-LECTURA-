@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi Bitácora Lectora · 6.° "E"</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#f1f8f1;color:#183b1d}
+header{background:#1b5e20;color:#fff;padding:16px;text-align:center}
+main{max-width:620px;margin:auto;padding:12px}
+section,.card{background:#fff;border:1px solid #c8e6c9;border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;margin-top:10px;font-weight:600}
+input,select,textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #a5d6a7;border-radius:8px;font:inherit}
+input[type=checkbox]{width:auto}
+button{background:#2e7d32;color:#fff;border:0;border-radius:8px;padding:11px 16px;margin-top:10px;font:inherit}
+[hidden]{display:none}
+</style></head><body>
+<header><h2>📚 Mi Bitácora Lectora</h2>6.° "E" · I.E. N.° 82019 "La Florida del Inca" · 2027</header>
+<main>
+<section id="entrar">
+  <label>Código (ejemplo: E01)</label><input id="codigo" autocomplete="off">
+  <label>PIN</label><input id="pin" type="password" inputmode="numeric">
+  <button id="bAlumno">Entrar</button>
+  <details><summary>Soy el docente</summary><label>Clave</label><input id="clave" type="password"><button id="bDocente">Ver avances</button></details>
+</section>
+<p id="msg" role="status"></p>
+<div id="alumno" hidden>
+  <section><b id="meta"></b></section>
+  <form id="f"><section>
+    <h3>Registrar mi lectura</h3>
+    <label>Momento</label><select name="periodo"><option>Año escolar</option><option>Vacaciones</option></select>
+    <label>Título</label><input name="titulo" required maxlength="150">
+    <label>Autor</label><input name="autor" maxlength="100">
+    <label>Minutos que leí</label><input name="minutos" type="number" min="1" max="300">
+    <label><input type="checkbox" name="terminado"> Terminé el libro o texto</label>
+    <label>¿Qué descubrí? ¿Qué opino?</label><textarea name="reflexion" rows="3" maxlength="600"></textarea>
+    <label>Reto (opcional): otro final, un personaje o a quién lo recomiendo</label><textarea name="reto" rows="3" maxlength="600"></textarea>
+    <label>¿Cómo me fue?</label><select name="autoevaluacion"><option>Comprendí bien</option><option>Comprendí algunas partes</option><option>Necesito ayuda</option></select>
+    <button>Guardar</button>
+  </section></form>
+  <h3>Mis lecturas</h3><div id="mias"></div>
+  <h3>Biblioteca de aula</h3><section id="libros"></section>
+  <section><h3>Para la familia</h3><ul><li>Acompañen la lectura unos minutos cada día.</li><li>Dejen que elija lo que quiere leer.</li><li>Pregunten: ¿qué te gustó?, ¿qué harías tú?</li></ul></section>
+</div>
+<div id="docente" hidden><h3>Avance del mes</h3><section id="resumen"></section><h3>Lecturas por revisar</h3><div id="todas"></div></div>
+</main>
+<script>
+// PEGA AQUÍ la URL de tu aplicación web de Apps Script (termina en /exec)
+const URL_API = "";
+const $ = id => document.getElementById(id);
+let sesion = {};
+function el(tag, texto, padre){const e=document.createElement(tag);e.textContent=texto;padre.appendChild(e);return e}
+async function api(datos){
+  if(!URL_API){$('msg').textContent='Falta configurar URL_API.';return null}
+  $('msg').textContent='Cargando…';
+  try{
+    const r=await (await fetch(URL_API,{method:'POST',body:JSON.stringify({...sesion,...datos})})).json();
+    $('msg').textContent=r.error||'';
+    return r.error?null:r;
+  }catch(e){$('msg').textContent='Sin conexión. Intenta otra vez.';return null}
+}
+const mes=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Lima'}).slice(0,7);
+function tarjeta(l,padre){
+  const c=el('div','',padre);c.className='card';
+  el('b',l.titulo+(l.autor?' · '+l.autor:''),c);
+  el('div',`${l.fecha} · ${l.periodo} · ${l.minutos} min · Terminado: ${l.terminado}`,c);
+  if(l.reflexion)el('p',l.reflexion,c);
+  if(l.reto)el('p','Reto: '+l.reto,c);
+  el('div','Autoevaluación: '+l.autoevaluacion,c);
+  return c;
+}
+function pintar(r){
+  $('entrar').hidden=true;
+  if(r.docente){
+    $('docente').hidden=false;$('resumen').textContent='';$('todas').textContent='';
+    r.estudiantes.forEach(e=>{
+      const m=r.lecturas.filter(l=>l.codigo===e.codigo&&l.fecha.startsWith(mes()));
+      const ok=m.some(l=>l.terminado==='Sí');
+      el('div',`${ok?'✅':'⏳'} ${e.codigo} ${e.nombre}: ${m.length} registros`,$('resumen'));
+    });
+    r.lecturas.filter(l=>!l.comentario).reverse().forEach(l=>{
+      const c=tarjeta(l,$('todas'));el('div','Estudiante: '+l.codigo,c);
+      const t=el('textarea','',c);t.placeholder='Mi retroalimentación';
+      el('button','Enviar',c).onclick=async()=>{if(!t.value.trim())return;const n=await api({accion:'comentar',id:l.id,comentario:t.value});if(n)pintar(n)};
+    });
+  }else{
+    $('alumno').hidden=false;$('mias').textContent='';$('libros').textContent='';
+    const ok=r.lecturas.some(l=>l.terminado==='Sí'&&l.fecha.startsWith(mes()));
+    $('meta').textContent=ok?'✅ ¡Cumpliste tu lectura completa del mes!':'⏳ Este mes te falta terminar un libro o texto.';
+    [...r.lecturas].reverse().forEach(l=>{const c=tarjeta(l,$('mias'));if(l.comentario)el('p','💬 Profesor: '+l.comentario,c)});
+    r.libros.forEach(b=>el('div',`${b.titulo} · ${b.autor} (${b.disponible?'disponible':'prestado'})`,$('libros')));
+  }
+}
+$('bAlumno').onclick=async()=>{sesion={codigo:$('codigo').value.trim(),pin:$('pin').value.trim()};const r=await api({});if(r)pintar(r)};
+$('bDocente').onclick=async()=>{sesion={clave:$('clave').value.trim()};const r=await api({});if(r)pintar(r)};
+$('f').onsubmit=async ev=>{
+  ev.preventDefault();const b=ev.target.querySelector('button');b.disabled=true;
+  const d=Object.fromEntries(new FormData(ev.target));d.terminado=!!d.terminado;
+  const r=await api({accion:'guardar',...d});b.disabled=false;
+  if(r){ev.target.reset();pintar(r);$('msg').textContent='Lectura guardada ✅';scrollTo(0,0)}
+};
+</script></body></html>
