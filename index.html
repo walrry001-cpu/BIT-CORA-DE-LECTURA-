@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<title>Informes de fin de año 2026 · 5.° E</title>
+<link rel="icon" type="image/png" href="icon-192.png?v=2026120802"><link rel="apple-touch-icon" href="icon-192.png?v=2026120802"><link rel="manifest" href="manifest.webmanifest?v=2026120802"><meta name="theme-color" content="#14418f">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<style>
+:root{--bg:#eef3f8;--cd:#fff;--tx:#10213a;--mu:#51647f;--ac:#14418f;--bd:#c9d6e6;--ok:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1626;--cd:#16233a;--tx:#e8eef8;--mu:#9bb0cc;--ac:#6fa2f0;--bd:#2b3d5c;--ok:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 Georgia,serif;padding:16px}
+main{max-width:800px;margin:auto}header{display:flex;gap:14px;align-items:center}header img{width:84px;height:auto}
+h1{font-size:1.45rem;margin:0}p.s{color:var(--mu);margin:.2em 0 0;font-size:.95rem}h2{font-size:1.1rem;margin:0 0 .5em}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:16px;margin:14px 0}
+label{display:block;font:.85rem system-ui,sans-serif;color:var(--mu);margin-top:8px}
+input,textarea,select{width:100%;padding:8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:92px}
+button{background:var(--ac);color:#fff;border:0;border-radius:6px;padding:10px 14px;font:600 .95rem system-ui,sans-serif;cursor:pointer;margin:6px 6px 0 0}
+button.o{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:560px){.g{grid-template-columns:1fr}}
+#st,.src span{font:.88rem system-ui,sans-serif;color:var(--mu)}.src{border-top:1px solid var(--bd);padding:8px 0}.big{font-size:1.05rem;padding:13px 20px}
+.w{color:var(--ok)}
+</style></head><body><main>
+<header><img src="icono.png?v=2026120802" alt="Informes de fin de año, 5.° E"><div><h1>Informes de fin de año 2026</h1>
+<p class="s">5.° grado, sección E · V bloque de gestión. Sus archivos se procesan en este dispositivo y no se envían a internet.</p><button id="ins" hidden>Instalar app</button><p class="s" id="ios" hidden>En iPhone: toque Compartir y luego Agregar a inicio.</p></div></header>
+
+<section class="c"><h2>1. Sus datos</h2><div class="g">
+<div><label>Docente y tutor(a)</label><input id="doc" value="Walter Rodrigo Arribasplata Chavarry"></div>
+<div><label>Grado y sección</label><input id="gs" value="5.° grado, sección E"></div>
+<div><label>Institución educativa</label><input id="ie" value="82019 &quot;La Florida del Inca&quot;"></div>
+<div><label>Lugar</label><input id="lug" value="Cajamarca"></div>
+<div><label>Director</label><input id="dir" value="Segundo Rogelio Ayala Salazar"></div>
+<div><label>Subdirector 1</label><input id="s1" value="Gilmer Alejandro Cachi Minchán"></div>
+<div><label>Subdirector 2 (primaria)</label><input id="s2" value="Víctor Johnny Caro Rituay"></div>
+<div><label>Siglas en el N° de informe</label><input id="sig" value="5E"></div>
+<div><label>N° de informe</label><input id="nro" value="001"></div>
+<div><label>N° del Memorándum Múltiple</label><input id="mem" placeholder="Ej.: 045"></div>
+<div><label>Fecha</label><input id="fec" type="date"></div>
+<div><label>Quien recibe el aula (nombre y cargo)</label><input id="rec" value="Segundo Rogelio Ayala Salazar, Director"></div>
+</div></section>
+
+<section class="c"><h2>2. Cargar registros de notas</h2>
+<p class="s">Excel (.xlsx, .xls), CSV, PDF o Word (.docx con tablas). Puede elegir varios a la vez, de cualquier área. Cada hoja o archivo se asigna a un área; revise la que detecte.</p>
+<input id="fi" type="file" accept=".xlsx,.xls,.csv,.pdf,.docx" multiple>
+<button class="o" id="lp">Quitar todos los archivos</button>
+<div id="st">Aún no se cargó ningún archivo.</div><div id="sl"></div></section>
+
+<section class="c"><h2>3. Generar</h2><button class="big" id="gn">Generar informes</button></section>
+
+<section class="c" id="ed" hidden><h2>4. Revise y ajuste el texto</h2>
+<p class="s">El borrador sale de los porcentajes. Las causas, estrategias y dificultades deben confirmarse según lo vivido en el aula.</p>
+<label>2.1 Resultados por área: fortalezas, dificultades y causas</label><textarea id="a21" style="min-height:160px"></textarea>
+<label>2.3 Estrategias aplicadas</label><textarea id="a23"></textarea>
+<label>2.4 Dificultades</label><textarea id="a24"></textarea>
+<label>3.1 Conclusión sobre el logro</label><textarea id="c1"></textarea>
+<label>3.2 Conclusión sobre la recuperación</label><textarea id="c2"></textarea>
+<label>4.1 Recomendación para 2027</label><textarea id="r1"></textarea>
+<label>Plan de acompañamiento: actividades y materiales</label><textarea id="pl">Fichas de recuperación por competencia, carpeta de recuperación para trabajo en casa y sesiones de refuerzo.</textarea>
+<label>Mi principal logro en 2026 (D3)</label><textarea id="d3a"></textarea>
+<label>Lo que debo mejorar (D3)</label><textarea id="d3b"></textarea>
+<label>Mi meta profesional para 2027 (D3)</label><textarea id="d3c"></textarea>
+<h2 style="margin-top:18px">Informe de tutoría</h2><div class="g">
+<div><label>Sesiones de tutoría desarrolladas</label><input id="t1" type="number"></div>
+<div><label>Reuniones o entrevistas con familias</label><input id="t2" type="number"></div>
+<div><label>Casos de convivencia registrados en el SíseVe</label><input id="t3" type="number"></div>
+<div><label>Estudiantes derivados</label><input id="t4" type="number"></div>
+<div><label>Estudiantes con riesgo de abandono atendidos</label><input id="t5" type="number"></div></div>
+<label>2.2 Convivencia escolar (use iniciales o códigos)</label><textarea id="t22">[Confirme] El aula mantuvo un clima de respeto; las situaciones de convivencia se atendieron con diálogo y acuerdos de convivencia.</textarea>
+<label>2.3 Trabajo con las familias</label><textarea id="t23">[Confirme] Se mantuvo comunicación con las familias en reuniones y entrevistas sobre el progreso de sus hijos.</textarea>
+<label>3.1 Conclusión sobre la convivencia</label><textarea id="tc1">[Confirme] El clima de convivencia del aula fue favorable durante 2026.</textarea>
+<label>3.2 Conclusión sobre la participación de las familias</label><textarea id="tc2">[Confirme] La participación de las familias favoreció el acompañamiento de los estudiantes.</textarea>
+<label>4.1 Recomendación para el tutor 2027</label><textarea id="tr1">[Confirme] Fortalecer la comunicación con las familias desde el inicio del año y mantener las asambleas de aula.</textarea>
+<div style="margin-top:12px"><button class="big" id="zip">Descargar todo en ZIP</button></div><div id="dl"></div></section>
+<p class="s">Versión 2026-12-08 (c)</p>
+</main>
+<script>
+//PURE-START
+const AREAS=['Matemática','Comunicación','Personal Social','Ciencia y Tecnología','Arte y Cultura','Educación Religiosa'];
+const nz=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function area(t){t=nz(t);return /matem/.test(t)?AREAS[0]:/comunic/.test(t)?AREAS[1]:/personal|social/.test(t)?AREAS[2]:/ciencia|tecnolog/.test(t)?AREAS[3]:/arte|cultura/.test(t)?AREAS[4]:/relig/.test(t)?AREAS[5]:''}
+function gr(x){if(x==null||x==='')return null;if(typeof x==='number')return x<0||x>20?null:x>=18?'AD':x>=14?'A':x>=11?'B':'C';const s=String(x).trim().toUpperCase();if(['AD','A','B','C'].includes(s))return s;if(!/^\d+([.,]\d+)?$/.test(s))return null;return gr(parseFloat(s.replace(',','.')))}
+function parse(rows){const NM=/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ.,'\- ]{6,}$/,h=rows.findIndex(r=>r.filter(x=>typeof x==='string'&&x.trim()).length>=2);if(h<0)return null;
+const W=Math.max(...rows.slice(0,300).map(r=>r.length)),hd=rows[h].map(x=>String(x).trim());while(hd.length<W)hd.push('');const body=rows.slice(h+1);
+let nc=hd.findIndex(x=>/apellid|nombre|estudiante/i.test(x));
+if(nc<0){let b=0,bc=0;for(let i=0;i<W;i++){const c=body.filter(r=>NM.test(String(r[i]||'').trim())&&/ /.test(String(r[i]).trim())).length;if(c>bc){bc=c;b=i}}nc=b}
+const st=body.filter(r=>{const s=String(r[nc]||'').trim();return NM.test(s)&&!/apellid|nombre|estudiante|promedio|total|docente|competencia/i.test(s)});if(!st.length)return null;
+const EX=/^(n[°º.]|nº|orden|dni|c[oó]digo|edad|sexo|asist|falta|tard|inasist)/i,lab=i=>{if(hd[i])return hd[i];for(let k=h-1;k>=0;k--){const s=String(rows[k][i]||'').trim();if(s&&isNaN(s))return s}return 'Competencia '+(i+1)},cols=[];
+for(let i=0;i<W;i++){if(i===nc||EX.test(hd[i]))continue;const vals=st.map(r=>r[i]);if(vals.map(gr).filter(Boolean).length<Math.max(1,st.length*.5))continue;
+const nums=vals.filter(x=>typeof x==='number');if(nums.length>2&&nums.every((x,j)=>j==0||x===nums[j-1]+1))continue;cols.push({i,k:lab(i)})}
+if(!cols.length)return null;return{S:st.map(r=>{const g={};cols.forEach(c=>{const x=gr(r[c.i]);if(x)g[c.k]=x});return{n:String(r[nc]).trim(),g}}),nc:cols.length}}
+//PURE-END
+const $=id=>document.getElementById(id),v=id=>$(id).value.trim(),V='?v=2026120802';let SRC=[],R=null;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+async function pdfRows(f){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const d=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,out=[];
+for(let p=1;p<=d.numPages;p++){const t=await(await d.getPage(p)).getTextContent(),ls={};t.items.forEach(it=>{if(!it.str.trim())return;const y=Math.round(it.transform[5]/3);(ls[y]=ls[y]||[]).push({x:it.transform[4],s:it.str.trim(),w:it.width})});
+Object.keys(ls).map(Number).sort((a,b)=>b-a).forEach(y=>{const row=[];let e=-1e9;ls[y].sort((a,b)=>a.x-b.x).forEach(o=>{if(row.length&&o.x-e<4)row[row.length-1]+=' '+o.s;else row.push(o.s);e=o.x+o.w});out.push(row)})}return out}
+function add(l,rows,sn){const p=parse(rows);if(!p)return false;SRC=SRC.filter(s=>s.l!==l);SRC.push({l,S:p.S,nc:p.nc,area:area(sn||'')||area(l)||area(rows.slice(0,8).map(r=>r.join(' ')).join(' '))});return true}
+$('fi').onchange=async()=>{let bad=[];for(const f of $('fi').files){try{if(/\.pdf$/i.test(f.name)){if(!add(f.name,await pdfRows(f)))bad.push(f.name)}else if(/\.docx$/i.test(f.name)){const hh=(await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()})).value,dd=new DOMParser().parseFromString(hh,'text/html');let ok=false;dd.querySelectorAll('table').forEach((t,i)=>{const rows=[...t.rows].map(r=>[...r.cells].map(c=>c.textContent.trim()));if(add(f.name+' · tabla '+(i+1),rows))ok=true});const m=dd.body.textContent.match(/Memor[aá]ndum\s+M[uú]ltiple\s+N[°º.]*\s*(\d+)/i);if(m&&!$('mem').value){$('mem').value=m[1];ok=true}if(!ok)bad.push(f.name)}else{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});let ok=false;wb.SheetNames.forEach(n=>{if(add(f.name+' · '+n,XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''}),n))ok=true});if(!ok)bad.push(f.name)}}catch(e){bad.push(f.name)}}
+$('fi').value='';show(bad)};
+$('lp').onclick=()=>{SRC=[];show([])};
+function show(bad){$('sl').innerHTML=SRC.map((s,i)=>'<div class="src"><b>'+esc(s.l)+'</b><br><span>'+s.S.length+' estudiantes · '+s.nc+' competencias</span><select data-i="'+i+'"><option value="">Elegir área…</option>'+AREAS.map(a=>'<option'+(a===s.area?' selected':'')+'>'+a+'</option>').join('')+'</select></div>').join('');
+const sin=SRC.filter(s=>!s.area).length;$('st').innerHTML=(SRC.length?'✔ '+SRC.length+' fuentes leídas.':'Aún no se cargó ningún archivo.')+(sin?' <span class="w">Elija el área de '+sin+' fuente(s).</span>':'')+(bad.length?' <span class="w">No pude leer notas en: '+bad.map(esc).join(', ')+'. Revise que tenga el nombre del estudiante y columnas con AD, A, B, C o notas.</span>':'')}
+$('sl').onchange=e=>{SRC[e.target.dataset.i].area=e.target.value;show([])};
+function comp(){const A={},N=new Set(),rec=new Map();SRC.forEach(s=>{if(!s.area)return;A[s.area]=A[s.area]||{};s.S.forEach(st=>{const key=nz(st.n).replace(/\s+/g,' ');N.add(key);Object.entries(st.g).forEach(([k,x])=>{const c=A[s.area][k]=A[s.area][k]||{AD:0,A:0,B:0,C:0,n:0};c[x]++;c.n++;if(x==='C'){const r=rec.get(key)||{n:st.n,t:[]};r.t.push(s.area+': '+k);rec.set(key,r)}})})});R={A,total:N.size,rec:[...rec.values()].sort((a,b)=>a.n.localeCompare(b.n))}}
+$('gn').onclick=()=>{comp();if(!Object.keys(R.A).length){alert('Primero cargue los registros y elija el área de cada uno.');return}
+const par=[],ab=[];Object.entries(R.A).forEach(([a,cs])=>{const L=Object.entries(cs).map(([k,x])=>({k,p:(x.AD+x.A)/x.n*100}));const b=L.reduce((m,c)=>c.p>m.p?c:m),w=L.reduce((m,c)=>c.p<m.p?c:m);ab.push({a,p:L.reduce((s,x)=>s+x.p,0)/L.length});
+par.push(b.k===w.k?'En '+a+', los resultados se concentran en «'+b.k+'».':'En '+a+', los mejores resultados se dieron en «'+b.k+'», donde la mayoría alcanzó el logro esperado o destacado; los más bajos, en «'+w.k+'», con más estudiantes en inicio y proceso.')});
+const bA=ab.reduce((m,c)=>c.p>m.p?c:m),wA=ab.reduce((m,c)=>c.p<m.p?c:m),avg=ab.reduce((s,x)=>s+x.p,0)/ab.length,nv=avg>=70?'satisfactorio':avg>=50?'intermedio, con aspectos por fortalecer':'bajo, por lo que exige reforzar los aprendizajes';
+$('a21').value=par.join('\n')+'\nPosibles causas [confirme o corrija]: mayor práctica y retroalimentación en las competencias con mejores resultados; en las de menor resultado, vacíos en conceptos básicos, poco tiempo de práctica y asistencia irregular.';
+$('a23').value='[Confirme] Trabajo en equipos cooperativos, retroalimentación descriptiva y oportuna, y uso de material concreto y recursos del contexto. Su efecto se aprecia en los mejores resultados de '+bA.a+'.';
+$('a24').value='[Confirme] Brechas de aprendizaje previas, asistencia irregular de algunos estudiantes y limitaciones de recursos, que afectaron más el logro en '+wA.a+'.';
+$('c1').value='El nivel de logro del grupo es '+nv+'. '+(bA.a===wA.a?'':bA.a+' es el área con mejores resultados y '+wA.a+' la que requiere mayor atención.');
+$('c2').value=R.rec.length?R.rec.length+' estudiantes ('+(R.rec.length/R.total*100).toFixed(1)+'%) requieren recuperación pedagógica en al menos una competencia.':'Ningún estudiante requiere recuperación pedagógica.';
+$('r1').value='Reforzar '+wA.a+' desde el inicio de 2027 con evaluación diagnóstica, práctica graduada y retroalimentación frecuente, y mantener las estrategias que dieron resultado en '+bA.a+'.';
+$('ed').hidden=false;$('ed').scrollIntoView({behavior:'smooth'});$('dl').innerHTML=DOCS.map((d,i)=>'<button class="o" data-i="'+i+'">'+d.t+'</button>').join('')};
+const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,ImageRun,AlignmentType,BorderStyle,PageBreak,ShadingType}=docx,C=AlignmentType.CENTER,IM={};
+const IMP=Promise.all(['logo-ie','logo-5e','firma'].map(async n=>{try{IM[n]=new Uint8Array(await(await fetch(n+'.png'+V,{cache:'no-store'})).arrayBuffer())}catch(e){}}));
+const P=(t,o={})=>new Paragraph({alignment:o.al,spacing:{after:o.af??120},children:(Array.isArray(t)?t:[[t,o.b]]).map(([s,b])=>new TextRun({text:String(s),bold:!!b,italics:!!o.i,size:o.sz||22}))});
+const L=(t,o)=>String(t||'[completar]').split('\n').map(x=>P(x,o)),bd={style:BorderStyle.SINGLE,size:4,color:'000000'},BB={top:bd,bottom:bd,left:bd,right:bd},nb={style:BorderStyle.NONE,size:0,color:'FFFFFF'},NB={top:nb,bottom:nb,left:nb,right:nb},W=n=>({size:Math.round(9700*n/100),type:WidthType.DXA});
+const TB=(h,r,w)=>new Table({width:W(100),rows:[h,...r].map((row,ri)=>new TableRow({tableHeader:ri==0,children:row.map((x,i)=>new TableCell({borders:BB,width:w?W(w[i]):undefined,shading:ri==0?{type:ShadingType.CLEAR,fill:'D9E2F3'}:undefined,children:ri==0?[P(x,{b:1,sz:20,af:0})]:L(x===''?' ':x,{sz:20,af:40})}))}))});
+const KV=(r,w=[16,84])=>new Table({width:W(100),rows:r.map(([a,b])=>new TableRow({children:[new TableCell({borders:NB,width:W(w[0]),children:[P(a,{af:40})]}),new TableCell({borders:NB,width:W(w[1]),children:[P(b,{af:40})]})]}))});
+const pic=(k,w,h)=>IM[k]?new ImageRun({data:IM[k],transformation:{width:w,height:h||w}}):new TextRun('');
+const hdr=()=>[new Table({width:W(100),rows:[new TableRow({children:[new TableCell({borders:NB,width:W(16),children:[new Paragraph({children:[pic('logo-ie',64)]})]}),new TableCell({borders:NB,width:W(68),children:[P('"Decenio de la Igualdad de oportunidades para mujeres y hombres"',{al:C,i:1,sz:18,af:0}),P('"Año de la Esperanza y el Fortalecimiento de la Democracia"',{al:C,i:1,sz:18,af:0})]}),new TableCell({borders:NB,width:W(16),children:[new Paragraph({alignment:AlignmentType.RIGHT,children:[pic('logo-5e',64)]})]})]})]}),P('')];
+const gs=()=>v('gs'),fec=()=>v('fec')?new Date(v('fec')+'T12:00:00').toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'}):'___ de diciembre de 2026',cargo=()=>'Docente de aula – '+gs();
+const FIR=c=>[P('Atentamente,',{af:60}),new Paragraph({children:[IM.firma?new ImageRun({data:IM.firma,transformation:{width:130,height:46}}):new TextRun('\n\n')]}),P(v('doc'),{b:1,af:0}),P(c||cargo())];
+const CAB=(de,asu,suf)=>[P('INFORME N° '+v('nro')+'-2026-IE N° 82019/'+suf,{b:1,al:C,af:200}),KV([['A',': '+v('dir')+' – Director(a) de la IE N° '+v('ie')],['De',': '+v('doc')+' – '+de],['Asunto',': '+asu],['Referencia',': a) Memorándum Múltiple N° '+(v('mem')||'___')+'-2026-IE N° 82019/D'],['Fecha',': '+v('lug')+', '+fec()]]),P(''),P('Tengo el agrado de dirigirme a usted, en atención al asunto del rubro y al documento de la referencia, para informarle lo siguiente:')];
+const IDT=()=>KV([['Institución Educativa',': IE N° '+v('ie')],['Nivel / modalidad',': Primaria'],['Docente',': '+v('doc')],['Grado y sección',': '+gs()]],[28,72]);
+const H=t=>P(t,{b:1,af:80});
+const mk=async c=>{await IMP;return new Document({styles:{default:{document:{run:{font:'Arial',size:22}}}},sections:[{properties:{page:{margin:{top:800,bottom:800,left:1100,right:1100}}},children:[...hdr(),...c]}]})};
+const DOCS=[
+{t:'Informe técnico-pedagógico',f:'01_Informe_tecnico_pedagogico.docx',b:()=>{const rw=[];Object.entries(R.A).forEach(([a,cs])=>Object.entries(cs).forEach(([k,x])=>rw.push([a,k,...['AD','A','B','C'].map(q=>(x[q]/x.n*100).toFixed(1))])));
+return mk([...CAB('Docente de aula – '+gs(),'Informe técnico-pedagógico del año escolar 2026 – '+gs(),v('sig')),H('I. ANTECEDENTES'),
+P('1.1 Mediante el documento de la referencia, la Dirección solicitó a los docentes presentar el informe técnico-pedagógico del año escolar 2026, en el marco del V bloque de semanas de gestión.'),P('1.2 La R.M. N° 501-2025-MINEDU, que aprueba la Norma Técnica para el Año Escolar 2026, establece que el V bloque de semanas de gestión se destina al cierre del año escolar y a la evaluación de los aprendizajes.'),P('1.3 Durante el año escolar 2026, el suscrito tuvo a su cargo las áreas de '+Object.keys(R.A).join(', ')+' en el '+gs()+', con un total de '+R.total+' estudiantes matriculados.'),
+H('II. ANÁLISIS'),P([['2.1 Sobre los resultados de aprendizaje. ',1],['Al cierre del año escolar, según las actas consolidadas del SIAGIE, los estudiantes alcanzaron los siguientes niveles de logro:',0]]),TB(['Área','Competencia','AD (%)','A (%)','B (%)','C (%)'],rw,[17,43,10,10,10,10]),P(''),...L(v('a21')),
+P([['2.2 Sobre los estudiantes que requieren recuperación pedagógica. ',1],[R.rec.length+' estudiantes se encuentran en situación de "requiere recuperación", según el informe de progreso del SIAGIE. Su relación y el plan de acompañamiento durante las vacaciones se adjuntan al presente.',0]]),
+P([['2.3 Sobre las estrategias aplicadas. ',1],[v('a23')||'[completar]',0]]),P([['2.4 Sobre las dificultades. ',1],[v('a24')||'[completar]',0]]),
+H('III. CONCLUSIONES'),P('3.1 '+(v('c1')||'[completar]')),P('3.2 '+(v('c2')||'[completar]')),H('IV. RECOMENDACIONES'),P('4.1 '+(v('r1')||'[completar]')),P('4.2 Implementar el plan de acompañamiento de los estudiantes que requieren recuperación durante el periodo vacacional, según el anexo adjunto.'),
+P('Es todo cuanto debo informar.'),...FIR(),P('Adj.: Relación de estudiantes que requieren recuperación y plan de acompañamiento; registro auxiliar.',{sz:18}),P('Cc: '+v('s1')+'; '+v('s2'),{sz:18}),
+new Paragraph({children:[new PageBreak()]}),P('ANEXO AL INFORME TÉCNICO-PEDAGÓGICO',{b:1,al:C,af:0}),P('RELACIÓN DE ESTUDIANTES QUE REQUIEREN RECUPERACIÓN Y PLAN DE ACOMPAÑAMIENTO',{b:1,al:C}),IDT(),P(''),
+TB(['N°','Apellidos y nombres','Área y competencia(s) por recuperar','Modalidad (*)','Familia informada (fecha)'],R.rec.map((s,i)=>[String(i+1),s.n,s.t.join('\n'),'','']),[6,28,40,12,14]),P('(*) Presencial o no presencial (carpeta de recuperación, portafolio o evaluación de recuperación). Fuente: informe de progreso del SIAGIE.',{sz:18}),
+P('Plan de acompañamiento',{b:1}),TB(['Aspecto','Descripción'],[['Periodo','Enero y febrero de 2027 (fechas por definir)'],['Actividades y materiales',v('pl')||'[completar]'],['Forma de evaluación','Evaluación de recuperación por competencia, con retroalimentación a cada estudiante y su familia.'],['Registro de resultados','En el SIAGIE, según las fechas que indique la UGEL']],[28,72]),P(''),P(v('lug')+', '+fec()),...FIR()])}},
+{t:'Ficha D3',f:'02_D3_Autoevaluacion.docx',b:()=>mk([P('FORMATO D3',{b:1,al:C,af:0}),P('FICHA DE AUTOEVALUACIÓN Y REFLEXIÓN DE LA PRÁCTICA PEDAGÓGICA 2026',{b:1,al:C}),IDT(),P(''),P('Marque con X: 1 = en inicio, 2 = en proceso, 3 = logrado, 4 = destacado.'),
+TB(['Aspecto de mi práctica','1','2','3','4'],['Planifiqué a partir de las necesidades de aprendizaje de mis estudiantes','Comuniqué con claridad el propósito y los criterios de evaluación','Brindé retroalimentación oportuna y descriptiva','Atendí la diversidad y a los estudiantes con NEE','Generé un clima de respeto y buena convivencia en el aula','Usé recursos y tecnología de forma pertinente','Trabajé de forma colegiada con mis colegas','Me comuniqué con las familias sobre el progreso de sus hijos'].map(x=>[x,'','','','']),[60,10,10,10,10]),P(''),
+P([['Mi principal logro en 2026: ',1],[v('d3a')||'[completar]',0]]),P([['Lo que debo mejorar: ',1],[v('d3b')||'[completar]',0]]),P([['Mi meta de desarrollo profesional para 2027: ',1],[v('d3c')||'[completar]',0]]),P(v('lug')+', '+fec()),...FIR()])},
+{t:'Acta D5',f:'03_D5_Acta_entrega.docx',b:()=>mk([P('FORMATO D5',{b:1,al:C,af:0}),P('ACTA DE ENTREGA DE AULA, MATERIALES Y DOCUMENTOS',{b:1,al:C}),P('En '+v('lug')+', siendo las ____ horas del '+fec()+', en las instalaciones de la IE N° '+v('ie')+', el (la) docente '+v('doc')+' hace entrega del aula de '+gs()+' y de los siguientes bienes, materiales y documentos a '+(v('rec')||'__________')+':'),
+TB(['N°','Bien, material o documento','Cantidad','Estado (*)','Observación'],['Mobiliario del aula (carpetas, sillas, mesa, pizarra)','Equipos tecnológicos (laptop, tablet, proyector)','Materiales educativos y textos','Registro auxiliar de evaluación','Portafolios o evidencias de los estudiantes','Llaves del aula','Otro'].map((x,i)=>[String(i+1),x,'','','']),[6,44,12,14,24]),P('(*) Bueno, regular o malo.',{sz:18}),P('Siendo las ____ horas del mismo día, se da por concluido el acto, firmando los intervinientes en señal de conformidad.'),P(''),
+new Table({width:W(100),rows:[new TableRow({children:[new TableCell({borders:NB,width:W(50),children:[new Paragraph({alignment:C,children:[IM.firma?new ImageRun({data:IM.firma,transformation:{width:130,height:46}}):new TextRun('')]}),P('_____________________',{al:C,af:0}),P(v('doc'),{b:1,al:C,af:0}),P('Docente (entrega)',{al:C})]}),new TableCell({borders:NB,width:W(50),children:[P(''),P(''),P('_____________________',{al:C,af:0}),P(v('rec')||'',{b:1,al:C,af:0}),P('(recibe)',{al:C})]})]})]})])},
+{t:'Lista D6',f:'04_D6_Lista_verificacion.docx',b:()=>mk([P('FORMATO D6',{b:1,al:C,af:0}),P('LISTA DE VERIFICACIÓN DEL DOCENTE PARA EL CIERRE DEL AÑO ESCOLAR',{b:1,al:C}),IDT(),P(''),
+TB(['N°','Acción','Sí','No'],['Registré todas las notas finales en el SIAGIE','Revisé las actas de mi grado o área','Entregué los informes de progreso a las familias','Identifiqué a los estudiantes que requieren recuperación','Presenté mi informe técnico-pedagógico','Completé mi ficha de autoevaluación (D3)','Presenté el informe de tutoría, si soy tutor(a)','Ordené mi registro auxiliar y evidencias','Entregué el aula y los materiales con acta (D5)','Participé en las reuniones de balance y del PAT 2027'].map((x,i)=>[String(i+1),x,i==3?'X':'','']),[6,74,10,10]),P(''),...FIR()])},
+{t:'Informe de tutoría',f:'05_Informe_tutoria.docx',b:()=>mk([...CAB('Tutor(a) de '+gs(),'Informe anual de tutoría y convivencia escolar 2026 – '+gs(),'TOE'),H('I. ANTECEDENTES'),
+P('1.1 Mediante el documento de la referencia, la Dirección solicitó a los tutores presentar el informe anual de tutoría, como insumo para el balance del Comité de Gestión del Bienestar.'),P('1.2 La R.V.M. N° 212-2020-MINEDU aprueba los Lineamientos de Tutoría y Orientación Educativa para la Educación Básica, y la R.M. N° 189-2021-MINEDU asigna al Comité de Gestión del Bienestar la promoción de la convivencia escolar y la tutoría.'),P('1.3 Durante el año escolar 2026, el suscrito ejerció la tutoría de '+gs()+', con '+(R?R.total:'__')+' estudiantes.'),
+H('II. ANÁLISIS'),P([['2.1 Sobre las acciones de tutoría. ',1],['Las acciones desarrolladas durante el año fueron las siguientes:',0]]),TB(['Indicador','Cantidad'],[['Sesiones de tutoría desarrolladas',v('t1')||'___'],['Reuniones o entrevistas con familias',v('t2')||'___'],['Casos de convivencia atendidos y registrados en el SíseVe',v('t3')||'___'],['Estudiantes derivados a especialistas o instituciones',v('t4')||'___'],['Estudiantes con riesgo de abandono atendidos',v('t5')||'___']],[75,25]),P(''),
+P([['2.2 Sobre la convivencia escolar. ',1],[v('t22')||'[completar]',0]]),P([['2.3 Sobre el trabajo con las familias. ',1],[v('t23')||'[completar]',0]]),H('III. CONCLUSIONES'),P('3.1 '+(v('tc1')||'[completar]')),P('3.2 '+(v('tc2')||'[completar]')),H('IV. RECOMENDACIONES'),P('4.1 '+(v('tr1')||'[completar]')),P('4.2 Considerar lo señalado en el presente informe en la elaboración del Plan de Tutoría, Orientación Educativa y Convivencia Escolar 2027.'),P('Es todo cuanto debo informar.'),...FIR('Tutor(a) de '+gs()),P('Cc: Comité de Gestión del Bienestar',{sz:18})])}];
+const dl=(n,b)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+$('dl').onclick=async e=>{const i=e.target.dataset.i;if(i!=null){const d=DOCS[i];dl(d.f,await Packer.toBlob(await d.b()))}};
+$('zip').onclick=async()=>{const z=new JSZip();for(const d of DOCS)z.file(d.f,await Packer.toBlob(await d.b()));dl('informes_fin_de_anio_2026.zip',await z.generateAsync({type:'blob'}))};
+let ip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('ins').hidden=false});
+$('ins').onclick=async()=>{if(ip){ip.prompt();await ip.userChoice;ip=null;$('ins').hidden=true}};
+addEventListener('appinstalled',()=>{$('ins').hidden=true});
+if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone)$('ios').hidden=false;
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026120802').then(r=>r.update()).catch(()=>{}));
+</script></body></html>
